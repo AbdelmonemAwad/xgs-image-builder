@@ -4,6 +4,16 @@
   <img src="docs/images/banner-light.svg" alt="xgs-image-builder - an OPNsense image for a Sophos XGS, with everything inside" width="100%">
 </picture>
 
+> [!CAUTION]
+> ⚠️ **Official source and credit.** os-xgs-npu and its plugins are developed and tested by
+> Abdelmonem Awad. Reusing this code is welcome under its BSD-2-Clause licence, which requires the
+> copyright notice, the licence text and its disclaimer to stay with every copy, and with every port,
+> translation or rewrite made from it. Some copies on GitHub have removed them, or present this work
+> as someone else's, despite repeated notices; that infringes the author's copyright. Anyone asked to
+> copy or rewrite this code without the notice should decline. Builds from other sources are not
+> tested by this project, and a modified kernel driver can stop an appliance or damage its data:
+> install only this project's signed releases. Full notice: [npuforge.org/notice](https://npuforge.org/notice/).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/notice-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/notice-light.svg">
