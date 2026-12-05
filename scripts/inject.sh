@@ -149,13 +149,56 @@ fi
 TAR_MB=$(( $(stat -f %z "${TARBALL}") / 1024 / 1024 ))
 say "kernel sources: ${TAR_MB} MB"
 
+# ------------------------------------------------------------------ the module library, and a newer kernel's sources
+
+# os-xgs-npu's module library (its release kernel-modules): the driver modules prebuilt and signed for
+# every OPNsense kernel in its window. Carried in the image, the kernel follower takes the module for a
+# kernel an update brings without fetching anything (fetch-prebuilt.py reads the carried copy first);
+# the appliance checks the signature itself, so a copy that is not whole only costs it the shortcut.
+# A project release from before the library has nothing to read it, and nothing is carried.
+LIBRARY=library
+rm -rf "${LIBRARY}" && mkdir -p "${LIBRARY}"
+LIB_URL=${LIBRARY_URL:-https://github.com/AbdelmonemAwad/os-xgs-npu/releases/download/kernel-modules}
+LIB_MB=0
+if [ -f "${PROJECT}/src/opnsense/scripts/octep/fetch-prebuilt.py" ] &&
+    fetch -q -o "${LIBRARY}/modules.json" "${LIB_URL}/modules.json" &&
+    fetch -q -o "${LIBRARY}/modules.json.sig" "${LIB_URL}/modules.json.sig"; then
+    for a in $(sed -n 's/.*"archive": *"\(modules-[A-Za-z0-9._+-]*\.tar\.gz\)".*/\1/p' "${LIBRARY}/modules.json"); do
+        fetch -q -o "${LIBRARY}/${a}" "${LIB_URL}/${a}" || say "library: ${a} not fetched; that kernel is built from its sources"
+    done
+    LIB_MB=$(( $(du -sk "${LIBRARY}" | awk '{print $1}') / 1024 + 1 ))
+    say "module library: $(ls "${LIBRARY}"/modules-*.tar.gz 2>/dev/null | wc -l | tr -d ' ') kernel(s), ${LIB_MB} MB"
+else
+    rm -rf "${LIBRARY}" && LIBRARY=
+    say "no module library carried (a project release from before it, or none published yet)"
+fi
+
+# The sources of the newest kernel as well, when this build was asked for it (NEWEST_COMMIT, from
+# release-images.yml when the library has a new kernel): an appliance that updates to it has them
+# here, for the build the library would otherwise spare it.
+NEWER=
+NEWER_MB=0
+case "${NEWEST_COMMIT:-}" in
+''|"${SHA}") ;;
+*[!0-9a-f]*) say "NEWEST_COMMIT is not a commit: ${NEWEST_COMMIT}"; exit 1 ;;
+*)
+    NEWER="src-${NEWEST_COMMIT}.tar.gz"
+    say "fetching the newest kernel's sources: opnsense/src at ${NEWEST_COMMIT}"
+    if ! fetch -q -o "${NEWER}" "https://codeload.github.com/opnsense/src/tar.gz/${NEWEST_COMMIT}"; then
+        say "could not fetch them; refusing an image asked to carry them"
+        exit 1
+    fi
+    NEWER_MB=$(( $(stat -f %z "${NEWER}") / 1024 / 1024 ))
+    ;;
+esac
+
 # ------------------------------------------------------------------ make room, then write
 
 PROJ_MB=$(( $(du -sk "${PROJECT}" | awk '{print $1}') / 1024 ))
 COMP_MB=0
 [ -n "${COMPONENTS}" ] && COMP_MB=$(( $(du -sk "${COMPONENTS}" | awk '{print $1}') / 1024 ))
 # lcdproc and what it depends on are a few megabytes; 32 covers them with room.
-WANT_MB=$(( PROJ_MB + COMP_MB + 32 + TAR_MB + 128 ))
+WANT_MB=$(( PROJ_MB + COMP_MB + 32 + TAR_MB + NEWER_MB + LIB_MB + 128 ))
 [ "${WANT_MB}" -lt "${NEED_MB}" ] && WANT_MB=${NEED_MB}
 say "project ${PROJ_MB} MB + components ${COMP_MB} MB + sources ${TAR_MB} MB + slack = ${WANT_MB} MB wanted"
 
@@ -209,6 +252,15 @@ say "project installed under /usr/local/share/os-xgs-npu/source"
 mkdir -p "${SHARE}/kernel-sources"
 cp "${TARBALL}" "${SHARE}/kernel-sources/"
 say "kernel sources placed in /usr/local/share/os-xgs-npu/kernel-sources/${TARBALL}"
+if [ -n "${NEWER}" ]; then
+    cp "${NEWER}" "${SHARE}/kernel-sources/"
+    say "the newest kernel's sources placed in /usr/local/share/os-xgs-npu/kernel-sources/${NEWER}"
+fi
+if [ -n "${LIBRARY}" ]; then
+    mkdir -p "${SHARE}/kernel-modules"
+    cp "${LIBRARY}"/* "${SHARE}/kernel-modules/"
+    say "module library placed in /usr/local/share/os-xgs-npu/kernel-modules"
+fi
 
 # ------------------------------------------------------------------ the eMMC driver, for this kernel
 

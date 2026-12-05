@@ -37,6 +37,11 @@ on:
         options: [ 'no', 'yes' ]
   push:
     branches: [ 'images-test/**' ]
+  # os-xgs-npu's kernel-modules.yml, when its library has a new kernel: the newest release's images
+  # again, carrying that kernel's sources and the library, as a pre-release of their own - not tried
+  # on an appliance until it says so - beside the release's own images, which stay as they are.
+  repository_dispatch:
+    types: [ kernel-modules ]
 
 permissions:
   contents: read
@@ -55,6 +60,7 @@ jobs:
       name: ${{ steps.which.outputs.name }}
       build: ${{ steps.which.outputs.build }}
       draft: ${{ steps.which.outputs.draft }}
+      newest: ${{ steps.which.outputs.newest }}
     steps:
       - name: Find the release and look for its images here
         id: which
@@ -64,6 +70,7 @@ jobs:
           AGAIN: ${{ inputs.again }}
           EVENT: ${{ github.event_name }}
           REPO: ${{ github.repository }}
+          KSET: ${{ github.event.client_payload.set }}
         run: |
           set -eu
           if [ -n "${WANT:-}" ]; then
@@ -79,7 +86,18 @@ jobs:
             v[0-9]*) ;;
             *) echo "not a release tag: $tag" >&2; exit 1 ;;
           esac
-          if [ "$EVENT" = push ]; then
+          newest=
+          if [ "$EVENT" = repository_dispatch ]; then
+            # the set's kernel, from the library's own list; its commit names its sources
+            case "${KSET}" in kernel-[0-9]*-amd64.txz) ;; *) echo "not a kernel set: ${KSET}" >&2; exit 1 ;; esac
+            gh release download kernel-modules -R AbdelmonemAwad/os-xgs-npu -p modules.json -D /tmp/library
+            newest=$(KSET="${KSET}" python3 -c "import json,os;e=[k for k in json.load(open('/tmp/library/modules.json'))['kernels'] if k['set']==os.environ['KSET']];print(e[0]['kernel'].split('stable/')[1].split()[0].rsplit('-',1)[1] if e else '')")
+            [ -n "$newest" ] || { echo "the library has no ${KSET}" >&2; exit 1; }
+            kv=${KSET#kernel-}; kv=${kv%-amd64.txz}
+            draft=pre
+            name=images-$tag-kernel-$kv
+            echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = push ]; then
             draft=yes
             name=images-test-$tag
           else
@@ -127,6 +145,7 @@ jobs:
       front_panel: ${{ matrix.front_panel }}
       project_ref: ${{ needs.decide.outputs.tag }}
       build_id: ''
+      newest_commit: ${{ needs.decide.outputs.newest }}
 
   publish:
     name: Publish the release
@@ -176,6 +195,8 @@ jobs:
           set -- --title "$title" --notes-file /tmp/notes.md -R "$REPO"
           if [ "$DRAFT" = yes ]; then
             set -- "$@" --draft
+          elif [ "$DRAFT" = pre ]; then
+            set -- "$@" --prerelease --latest=false
           else
             set -- "$@" --latest
           fi

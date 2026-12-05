@@ -58,6 +58,10 @@ on:
         description: 'Left empty here. The build page fills it in so it can find this run again.'
         type: string
         default: ''
+      newest_commit:
+        description: 'Carry the sources of this opnsense/src commit too (the newest kernel); empty for none'
+        type: string
+        default: ''
   # The same build, called by release-images.yml for the ready-made images published with each
   # os-xgs-npu release. A called workflow takes no choice inputs, so these are strings, and
   # release-images.yml passes only values the lists above offer.
@@ -70,6 +74,7 @@ on:
       front_panel: { type: string, default: 'no' }
       project_ref: { type: string, default: 'latest' }
       build_id: { type: string, default: '' }
+      newest_commit: { type: string, default: '' }
 
 # A workflow_dispatch answers 204 and hands back no run id, so a caller that wants to watch its own
 # build has nothing to match on. The page generates a build_id, sends it, and then looks for the run
@@ -185,6 +190,7 @@ jobs:
           SERIAL_CONSOLE: ${{ inputs.serial_console }}
           FRONT_PANEL: ${{ inputs.front_panel }}
           PROJ_STAMP: ${{ steps.project.outputs.stamp }}
+          NEWEST_COMMIT: ${{ inputs.newest_commit }}
           # The front panel in the name: the two ready-made images of a release differ by it alone.
           OUT_NAME: xgs-image-based-on-opnsense-${{ inputs.opnsense_version }}-${{ inputs.image_type }}-${{ inputs.console_speed }}${{ inputs.front_panel == 'yes' && '-front-panel' || '' }}.img
         with:
@@ -193,7 +199,7 @@ jobs:
           release: '15.1'
           sync: sshfs
           copyback: true
-          envs: 'OPN_URL OPN_FILE OPN_SHA CONSOLE_SPEED SERIAL_CONSOLE FRONT_PANEL PROJ_STAMP OUT_NAME'
+          envs: 'OPN_URL OPN_FILE OPN_SHA CONSOLE_SPEED SERIAL_CONSOLE FRONT_PANEL PROJ_STAMP OUT_NAME NEWEST_COMMIT'
           run: |
             set -eu
             cd "${GITHUB_WORKSPACE}"
