@@ -37,11 +37,6 @@ on:
         options: [ 'no', 'yes' ]
   push:
     branches: [ 'images-test/**' ]
-  # os-xgs-npu's kernel-modules.yml, when its library has a new kernel: the newest release's images
-  # again, carrying that kernel's sources and the library, as a pre-release of their own - not tried
-  # on an appliance until it says so - beside the release's own images, which stay as they are.
-  repository_dispatch:
-    types: [ kernel-modules ]
 
 permissions:
   contents: read
@@ -70,7 +65,6 @@ jobs:
           AGAIN: ${{ inputs.again }}
           EVENT: ${{ github.event_name }}
           REPO: ${{ github.repository }}
-          KSET: ${{ github.event.client_payload.set }}
         run: |
           set -eu
           if [ -n "${WANT:-}" ]; then
@@ -86,18 +80,7 @@ jobs:
             v[0-9]*) ;;
             *) echo "not a release tag: $tag" >&2; exit 1 ;;
           esac
-          newest=
-          if [ "$EVENT" = repository_dispatch ]; then
-            # the set's kernel, from the library's own list; its commit names its sources
-            case "${KSET}" in kernel-[0-9]*-amd64.txz) ;; *) echo "not a kernel set: ${KSET}" >&2; exit 1 ;; esac
-            gh release download kernel-modules -R AbdelmonemAwad/os-xgs-npu -p modules.json -D /tmp/library
-            newest=$(KSET="${KSET}" python3 -c "import json,os;e=[k for k in json.load(open('/tmp/library/modules.json'))['kernels'] if k['set']==os.environ['KSET']];print(e[0]['kernel'].split('stable/')[1].split()[0].rsplit('-',1)[1] if e else '')")
-            [ -n "$newest" ] || { echo "the library has no ${KSET}" >&2; exit 1; }
-            kv=${KSET#kernel-}; kv=${kv%-amd64.txz}
-            draft=pre
-            name=images-$tag-kernel-$kv
-            echo "newest=$newest" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT" = push ]; then
+          if [ "$EVENT" = push ]; then
             draft=yes
             name=images-test-$tag
           else
@@ -111,7 +94,42 @@ jobs:
             build=no
             echo "$name is already published; nothing to build"
           fi
+          # Its images there, a look for a newer kernel: os-xgs-npu's newest published module library
+          # (kernel-modules.yml) names the kernels of the 26.7 series it has modules for. One newer than
+          # the image's own (kernel-26.7) gets the release's images again, carrying that kernel's sources
+          # and the library, as a pre-release of its own - not tried on an appliance until it says so -
+          # beside the release's own images, which stay as they are.
+          newest=
+          if [ "$build" = no ] && [ "$EVENT" != push ]; then
+            lib=$(gh api 'repos/AbdelmonemAwad/os-xgs-npu/releases?per_page=100' --jq \
+              '[.[] | select(.draft | not) | .tag_name | select(test("^modules-[0-9]{8}T[0-9]{6}Z$"))] | sort | last // ""')
+            if [ -n "$lib" ] && gh release download "$lib" -R AbdelmonemAwad/os-xgs-npu -p modules.json -D /tmp/library; then
+              set -- $(python3 - /tmp/library/modules.json <<'NEWEST'
+          import json, re, sys
+          def order(s):
+              return [int(x) for x in re.split(r'[._]', s[len('kernel-'):-len('-amd64.txz')])]
+          sets = [e for e in json.load(open(sys.argv[1]))['kernels']
+                  if e.get('series') == '26.7' and re.fullmatch(r'kernel-[0-9][0-9._]*-amd64[.]txz', e.get('set', ''))]
+          if sets:
+              e = max(sets, key=lambda e: order(e['set']))
+              commit = e['kernel'].split('stable/')[1].split()[0].rsplit('-', 1)[1]
+              if e['set'] != 'kernel-26.7-amd64.txz' and re.fullmatch(r'[0-9a-f]{7,40}', commit):
+                  print(e['set'][len('kernel-'):-len('-amd64.txz')], commit)
+          NEWEST
+              )
+              if [ "$#" -eq 2 ]; then
+                kname=images-$tag-kernel-$1
+                if gh api "repos/$REPO/releases/tags/$kname" > /dev/null 2>&1; then
+                  echo "$kname is already published; nothing to build"
+                else
+                  name=$kname draft=pre build=yes newest=$2
+                  echo "the library $lib has kernel $1, newer than the image's own: $name"
+                fi
+              fi
+            fi
+          fi
           {
+            echo "newest=$newest"
             echo "tag=$tag"
             echo "name=$name"
             echo "build=$build"

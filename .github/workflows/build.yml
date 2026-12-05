@@ -154,6 +154,19 @@ jobs:
           echo "stamp=${stamp}" >> "$GITHUB_OUTPUT"
           echo "installing os-xgs-npu ${stamp}"
 
+      # os-xgs-npu's newest published module library (its kernel-modules.yml), carried in the image by
+      # scripts/inject.sh: none yet, and nothing is carried.
+      - name: Find the module library
+        id: library
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          lib=$(gh api 'repos/AbdelmonemAwad/os-xgs-npu/releases?per_page=100' --jq \
+            '[.[] | select(.draft | not) | .tag_name | select(test("^modules-[0-9]{8}T[0-9]{6}Z$"))] | sort | last // ""' || true)
+          echo "url=${lib:+https://github.com/AbdelmonemAwad/os-xgs-npu/releases/download/${lib}}" >> "$GITHUB_OUTPUT"
+          echo "module library: ${lib:-none published}"
+
       # The rest of what goes into the image - the Arabic translation, the right-to-left layout, the
       # XGS Silicon theme and the plugins - each from its own repository at the ref components.list gives, each
       # recorded by commit in components/STAMPS. What they are is that list; the order they are
@@ -191,6 +204,7 @@ jobs:
           FRONT_PANEL: ${{ inputs.front_panel }}
           PROJ_STAMP: ${{ steps.project.outputs.stamp }}
           NEWEST_COMMIT: ${{ inputs.newest_commit }}
+          LIBRARY_URL: ${{ steps.library.outputs.url }}
           # The front panel in the name: the two ready-made images of a release differ by it alone.
           OUT_NAME: xgs-image-based-on-opnsense-${{ inputs.opnsense_version }}-${{ inputs.image_type }}-${{ inputs.console_speed }}${{ inputs.front_panel == 'yes' && '-front-panel' || '' }}.img
         with:
@@ -199,7 +213,7 @@ jobs:
           release: '15.1'
           sync: sshfs
           copyback: true
-          envs: 'OPN_URL OPN_FILE OPN_SHA CONSOLE_SPEED SERIAL_CONSOLE FRONT_PANEL PROJ_STAMP OUT_NAME NEWEST_COMMIT'
+          envs: 'OPN_URL OPN_FILE OPN_SHA CONSOLE_SPEED SERIAL_CONSOLE FRONT_PANEL PROJ_STAMP OUT_NAME NEWEST_COMMIT LIBRARY_URL'
           run: |
             set -eu
             cd "${GITHUB_WORKSPACE}"

@@ -158,9 +158,10 @@ say "kernel sources: ${TAR_MB} MB"
 # A project release from before the library has nothing to read it, and nothing is carried.
 LIBRARY=library
 rm -rf "${LIBRARY}" && mkdir -p "${LIBRARY}"
-LIB_URL=${LIBRARY_URL:-https://github.com/AbdelmonemAwad/os-xgs-npu/releases/download/kernel-modules}
+# LIBRARY_URL: the newest published library's download address (build.yml finds it); empty, none.
+LIB_URL=${LIBRARY_URL:-}
 LIB_MB=0
-if [ -f "${PROJECT}/src/opnsense/scripts/octep/fetch-prebuilt.py" ] &&
+if [ -n "${LIB_URL}" ] && [ -f "${PROJECT}/src/opnsense/scripts/octep/fetch-prebuilt.py" ] &&
     fetch -q -o "${LIBRARY}/modules.json" "${LIB_URL}/modules.json" &&
     fetch -q -o "${LIBRARY}/modules.json.sig" "${LIB_URL}/modules.json.sig"; then
     for a in $(sed -n 's/.*"archive": *"\(modules-[A-Za-z0-9._+-]*\.tar\.gz\)".*/\1/p' "${LIBRARY}/modules.json"); do
