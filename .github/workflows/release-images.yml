@@ -55,6 +55,7 @@ jobs:
       name: ${{ steps.which.outputs.name }}
       build: ${{ steps.which.outputs.build }}
       draft: ${{ steps.which.outputs.draft }}
+      newest: ${{ steps.which.outputs.newest }}
     steps:
       - name: Find the release and look for its images here
         id: which
@@ -93,7 +94,42 @@ jobs:
             build=no
             echo "$name is already published; nothing to build"
           fi
+          # Its images there, a look for a newer kernel: os-xgs-npu's newest published module library
+          # (kernel-modules.yml) names the kernels of the 26.7 series it has modules for. One newer than
+          # the image's own (kernel-26.7) gets the release's images again, carrying that kernel's sources
+          # and the library, as a pre-release of its own - not tried on an appliance until it says so -
+          # beside the release's own images, which stay as they are.
+          newest=
+          if [ "$build" = no ] && [ "$EVENT" != push ]; then
+            lib=$(gh api 'repos/AbdelmonemAwad/os-xgs-npu/releases?per_page=100' --jq \
+              '[.[] | select(.draft | not) | .tag_name | select(test("^modules-[0-9]{8}T[0-9]{6}Z$"))] | sort | last // ""')
+            if [ -n "$lib" ] && gh release download "$lib" -R AbdelmonemAwad/os-xgs-npu -p modules.json -D /tmp/library; then
+              set -- $(python3 - /tmp/library/modules.json <<'NEWEST'
+          import json, re, sys
+          def order(s):
+              return [int(x) for x in re.split(r'[._]', s[len('kernel-'):-len('-amd64.txz')])]
+          sets = [e for e in json.load(open(sys.argv[1]))['kernels']
+                  if e.get('series') == '26.7' and re.fullmatch(r'kernel-[0-9][0-9._]*-amd64[.]txz', e.get('set', ''))]
+          if sets:
+              e = max(sets, key=lambda e: order(e['set']))
+              commit = e['kernel'].split('stable/')[1].split()[0].rsplit('-', 1)[1]
+              if e['set'] != 'kernel-26.7-amd64.txz' and re.fullmatch(r'[0-9a-f]{7,40}', commit):
+                  print(e['set'][len('kernel-'):-len('-amd64.txz')], commit)
+          NEWEST
+              )
+              if [ "$#" -eq 2 ]; then
+                kname=images-$tag-kernel-$1
+                if gh api "repos/$REPO/releases/tags/$kname" > /dev/null 2>&1; then
+                  echo "$kname is already published; nothing to build"
+                else
+                  name=$kname draft=pre build=yes newest=$2
+                  echo "the library $lib has kernel $1, newer than the image's own: $name"
+                fi
+              fi
+            fi
+          fi
           {
+            echo "newest=$newest"
             echo "tag=$tag"
             echo "name=$name"
             echo "build=$build"
@@ -127,6 +163,7 @@ jobs:
       front_panel: ${{ matrix.front_panel }}
       project_ref: ${{ needs.decide.outputs.tag }}
       build_id: ''
+      newest_commit: ${{ needs.decide.outputs.newest }}
 
   publish:
     name: Publish the release
@@ -176,6 +213,8 @@ jobs:
           set -- --title "$title" --notes-file /tmp/notes.md -R "$REPO"
           if [ "$DRAFT" = yes ]; then
             set -- "$@" --draft
+          elif [ "$DRAFT" = pre ]; then
+            set -- "$@" --prerelease --latest=false
           else
             set -- "$@" --latest
           fi
