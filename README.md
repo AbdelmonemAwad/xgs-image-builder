@@ -77,6 +77,15 @@ Each image is for every model of its kind: it carries both drivers and the kerne
 built from, and the appliance installs the one its own board names at its first boot. The XGS 136
 and the XGS 3300 are the two run by the project; the others are untested.
 
+> [!IMPORTANT]
+> **Vendor version 21 or 22 as the appliance's last vendor install is best**: the most stable with
+> os-xgs-npu. The coprocessor keeps the software its last vendor install put there, and installing
+> OPNsense leaves it as it is; the drivers know what vendor versions 21, 22 and 23 leave. **Vendor
+> versions 19 and 20's are not supported yet** - support for both is coming
+> ([os-xgs-npu#1303](https://github.com/AbdelmonemAwad/os-xgs-npu/issues/1303)) - so an appliance whose
+> last vendor install was one of them takes vendor version 21 or 22 once before the image
+> ([which vendor version it ran last](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/guide/step-by-step.md#which-vendor-version-it-ran-last)).
+
 All four are OPNsense 26.7 with the console on the serial port alone - an XGS has no video output -
 at 38400 baud, the speed the Sophos firmware uses on the same port, or at 115200, OPNsense's own. It
 is the same build a request from the page runs, called with those values, so everything below about
