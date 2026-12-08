@@ -12,6 +12,15 @@ from it.
 > version 26.7.8 or later, which carries the fix ([the earlier out-of-band fix](https://forum.opnsense.org/index.php?topic=53191.0),
 > [what to do](https://npuforge.org/news/update-opnsense-php2shell/)).
 
+> [!IMPORTANT]
+> **Vendor version 21 or 22 as the appliance's last vendor install is best**: the most stable with
+> os-xgs-npu. The coprocessor keeps the software its last vendor install put there, and installing
+> OPNsense leaves it as it is; the drivers know what vendor versions 21, 22 and 23 leave. **Vendor
+> versions 19 and 20's are not supported yet** - support for both is coming
+> ([os-xgs-npu#1303](https://github.com/AbdelmonemAwad/os-xgs-npu/issues/1303)) - so an appliance whose
+> last vendor install was one of them takes vendor version 21 or 22 once before the image
+> ([which vendor version it ran last](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/guide/step-by-step.md#which-vendor-version-it-ran-last)).
+
 | Image | For |
 |---|---|
 | `xgs-image-based-on-opnsense-26.7-serial-38400-front-panel.img.xz` | the rack models, an LCD and keys on the front - XGS 2100, 2300, 3100, 3300 - console at 38400 baud |
