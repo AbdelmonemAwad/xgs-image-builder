@@ -16,16 +16,17 @@ Builds run for every account since then - npuforge.org's build page files the re
 repository builds it - and three limits keep that fair to everyone and to the project's own release
 builds, which share the account's runners:
 
-  * the driver is `latest` or one of os-xgs-npu's published releases - a branch or a commit is the
-    owner's to build, not a stranger's;
+  * the driver is `latest` or one of os-xgs-npu's published releases - a branch or a commit is
+    built for the repository's own account only;
   * one build at a time for each account - an earlier request still open is still building, since
     build.yml's answer job closes each one when its run ends;
   * three builds a day for each account - requests of the last 24 hours that were started.
 
-The owner's requests skip all three. read-request.py has already held every value to its pattern;
-this only decides. Reads AUTHOR, OWNER, ISSUE, REF and REPO from the environment and asks GitHub
-through `gh` (GH_TOKEN). Writes `verdict=<ok|ref|busy|limited>` and `detail=<number or ref>` for
-GITHUB_OUTPUT on stdout, and exits 0 whatever it decides: the workflow answers the request either way.
+The repository's own account skips all three. read-request.py has already held every value to its
+pattern; this only decides. Reads AUTHOR, OWNER, ISSUE, REF and REPO from the environment and asks
+GitHub through `gh` (GH_TOKEN). Writes `verdict=<ok|ref|busy|limited>` and `detail=<number or ref>`
+for GITHUB_OUTPUT on stdout, and exits 0 whatever it decides: the workflow answers the request
+either way.
 """
 import datetime
 import json

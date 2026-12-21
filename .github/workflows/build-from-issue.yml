@@ -32,12 +32,12 @@ name: Build from a request
 # So the JSON block is what says this is a request, read by the same parser that validates it, and
 # an issue without one is left alone.
 #
-# IT BUILDS FOR ANYONE, since 2026-11-01. Until then only the owner's requests were built and
-# everyone else was sent to fork this; OPNsense's answer on publishing images (CONTRIBUTING.md) left
-# no reason for that, and npuforge.org's build page files the request for the reader. Three limits
-# keep it fair to everyone and to the release builds that share the runners - the driver as a
+# IT BUILDS FOR ANYONE, since 2026-11-01. Until then it built only for the repository's own account
+# and everyone else was sent to fork this; OPNsense's answer on publishing images (CONTRIBUTING.md)
+# left no reason for that, and npuforge.org's build page files the request for the reader. Three
+# limits keep it fair to everyone and to the release builds that share the runners - the driver as a
 # release, one build at a time and three a day for each account (tools/request-limits.py); the
-# owner's requests skip them. An image built here is kept one day (build.yml).
+# repository's own account skips them. An image built here is kept one day (build.yml).
 #
 # EVERY COMMENT ENDS WITH A MARKER. The build page reads these comments back to tell the reader
 # what happened to their request, and classifying them by their opening words would tie the page to
@@ -94,7 +94,7 @@ jobs:
             echo "Not a build request. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # Anyone may ask; for anyone but the owner, three limits (tools/request-limits.py).
+      # Anyone may ask; for any account but the repository's own, three limits (tools/request-limits.py).
       - name: Check the limits
         id: limits
         if: >-

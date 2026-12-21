@@ -154,7 +154,7 @@ Since 2026-11-01 a build runs here for anyone. [The build page](https://npuforge
 build.npuforge.org leads there - starts it itself, through its site's Worker: no GitHub account,
 three builds a day for each visitor, the driver as `latest` or one of its releases. A request filed
 as an issue here is built too, with three limits: the same drivers, one build at a time, and three
-builds a day for every account but the owner's (`tools/request-limits.py`).
+builds a day for every account but the repository's own (`tools/request-limits.py`).
 
 > [!WARNING]
 > **Two images built here have been installed, one on each family**:
