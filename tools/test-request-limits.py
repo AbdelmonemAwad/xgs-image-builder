@@ -10,8 +10,8 @@
 # BSD-2-Clause licence text, as the licence's first condition requires. Removing, shortening or
 # rewording these lines, or presenting such a work without them, infringes the author's copyright.
 #
-"""The cases request-limits.py's decide() has to get right: the owner always, a stranger's driver
-only as a release, one build at a time, three a day.
+"""The cases request-limits.py's decide() has to get right: the repository's own account always, a
+stranger's driver only as a release, one build at a time, three a day.
     python3 tools/test-request-limits.py"""
 import importlib.util
 import pathlib
@@ -24,7 +24,7 @@ decide = limits.decide
 
 CASES = [
     # (what, args, expected)
-    ('the owner, a branch, busy and over the day', ('Owner', 'owner', 'main', False, [5], 9), ('ok', '')),
+    ("the repository's own account, a branch, busy and over the day", ('Owner', 'owner', 'main', False, [5], 9), ('ok', '')),
     ('a stranger, latest, nothing else', ('someone', 'owner', 'latest', False, [], 0), ('ok', '')),
     ('a stranger, a published release', ('someone', 'owner', 'v0.1.0-alpha.10.4', True, [], 2), ('ok', '')),
     ('a stranger, a branch', ('someone', 'owner', 'main', False, [], 0), ('ref', 'main')),
