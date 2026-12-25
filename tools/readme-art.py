@@ -17,7 +17,8 @@ theme through <picture>. The drawing is the one os-xgs-npu's README and the auth
 same palette, the same rule and type - so the three read as one family.
 
 The board of the two appliances under it is not drawn here. It is os-xgs-npu's own, read from that
-repository, so it is always that project's current state and never a copy that has gone stale.
+project's site - the board its own README shows - so it is always that project's current state and
+never a copy that has gone stale.
 """
 import pathlib
 
@@ -71,7 +72,7 @@ def banner(theme):
   <rect x="80" y="96" width="4" height="108" rx="2" fill="{t['acc']}"/>
   <text x="108" y="140" font-family="{SANS}" font-size="54" font-weight="700" fill="{t['fg']}" letter-spacing="-1">xgs-image-builder</text>
   <text x="110" y="182" font-family="{SANS}" font-size="22" font-weight="500" fill="{t['sub']}">An OPNsense image for a Sophos XGS, with everything inside</text>
-  <text x="110" y="216" font-family="{MONO}" font-size="15" fill="{t['kk']}">the official image, verified &#183; os-xgs-npu &#183; four plugins &#183; Arabic &amp; RTL</text>
+  <text x="110" y="216" font-family="{MONO}" font-size="15" fill="{t['kk']}">the official image, verified &#183; os-xgs-npu &#183; nine plugins &#183; Arabic &amp; RTL</text>
 </svg>
 '''
 
@@ -85,7 +86,7 @@ NOTICE = {
         ('Every image here starts from OPNsense 26.7&#8217;s own image and carries its PHP - older than the fix.', 'fg'),
         ('Two PHP flaws can let code run on the firewall without a login, and its web interface runs on PHP.', 'sub'),
         ('First boot: System &#8250; Firmware &#8250; Status &#8250; Check for updates &#8250; Update - a test appliance too.', 'fg'),
-        ('The version still reads 26.7.7 afterwards: the PHP version is what tells.', 'sub'),
+        ('Since 26.7.8 the update carries the fix: the version reads 26.7.8 or later after it.', 'sub'),
     ],
     'check': 'php -v  &#8594;  8.5.12 or later',
 }
