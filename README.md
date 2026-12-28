@@ -297,7 +297,7 @@ translation (its catalog has carried the plugins' Arabic too since 2026-10-22), 
 then the theme (its installer has the layout mirror it) and makes it the GUI's theme, then the
 plugins, then turns them on. Each step is done once and marked; one that fails is logged in
 `/usr/local/share/xgs-image/firstboot.log` and tried again at the next boot, and does not stop the
-others.
+others. A model that os-xgs-npu does not take yet is said there once, and not tried again.
 
 **Each piece keeps itself across OPNsense updates.** An update replaces the files the translation,
 the layout and the plugins' strings live in, and an update that only installs packages does not
