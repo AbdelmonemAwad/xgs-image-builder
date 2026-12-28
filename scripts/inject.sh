@@ -520,7 +520,9 @@ log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $1" >> "${LOG}"
 }
 
-# step <name> <command...>: once, marked when it succeeds; a failure is logged and retried next boot
+# step <name> <command...>: once, marked when it succeeds; a failure is logged and retried next boot.
+# An installer that refuses this model says so in its last line ("... nothing installed =="), and the
+# copy in this image always will: that is said once, as what it is, and not tried again.
 step() {
     name=$1
     shift
@@ -530,7 +532,12 @@ step() {
         date > "${DONE}/${name}"
         log "${name}: done"
     else
-        log "${name}: failed - see ${LOG}; it is tried again at the next boot"
+        if tail -n 1 "${LOG}" | grep -q 'nothing installed ==$'; then
+            date > "${DONE}/${name}"
+            log "${name}: it does not take this model yet, so it is not installed; not tried again"
+        else
+            log "${name}: failed - see ${LOG}; it is tried again at the next boot"
+        fi
     fi
 }
 
