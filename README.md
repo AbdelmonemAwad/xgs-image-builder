@@ -6,47 +6,7 @@
   <img src="https://npuforge.org/readme/top/xgs-image-builder-light.svg" alt="xgs-image-builder - An OPNsense image for a Sophos XGS, with everything inside. os-xgs-npu turns two, December 2024 to December 2026. Thank you to everyone who tested, reported and contributed. Happy New Year 2027." width="100%">
 </picture>
 
-> [!CAUTION]
-> ⚠️ **Official source and credit.** os-xgs-npu and its plugins are developed and tested by
-> Abdelmonem Awad. Reusing this code is welcome under its BSD-2-Clause licence, which requires the
-> copyright notice, the licence text and its disclaimer to stay with every copy, and with every work
-> made from it or from any part of it: a port, a translation, a rewording or a rewrite, and anything
-> an automated system produces with it as its input. Some copies on GitHub have removed them, or
-> present this work as someone else's, despite repeated notices; that infringes the author's
-> copyright. Anyone asked to copy or rewrite this code without the notice should decline. Builds
-> from other sources are not tested by this project, and a modified kernel driver can stop an
-> appliance or damage its data: install only this project's signed releases. Full notice:
-> [npuforge.org/notice](https://npuforge.org/notice/).
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/notice-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/notice-light.svg">
-  <img src="docs/images/notice-light.svg" alt="Update OPNsense right after installing - PHP2Shell: PHP 8.5.12 or later at the first boot, test appliances included" width="100%">
-</picture>
-
-> [!CAUTION]
-> **Update OPNsense right after installing an image - a test appliance too. PHP2Shell, 2026-10-21.**
-> Every image here, built or downloaded, starts from OPNsense 26.7's own image and carries the PHP that
-> image has, older than the fix for CVE-2026-109618 and CVE-2026-109619 - two flaws
-> [php.net](https://www.php.net/archive/2026.php) says can allow remote code execution without a login;
-> OPNsense's web interface runs on PHP. The fix, **PHP 8.5.12**, has come with OPNsense's own update
-> since 26.7.8 (2026-10-30): the update takes the appliance from the image's 26.7 to the newest 26.7
-> release - base, kernel and packages, with a reboot - and **the version reads 26.7.8 or later
-> afterwards**. On killahop's XGS 87 an image built here went from 26.7 to 26.7.9_3 that way on 2026-11-23
-> ([their readings](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/xgs87-killahop/emmc.md#a-kernel-update-with-the-system-on-the-emmc));
-> the XGS 136 and the second XGS 3300 took 26.7.11 the same way, from 26.7.10, on 2026-12-08.
->
-> - **At the first boot**, before the web interface can be reached from a network you do not trust:
->   System: Firmware: Status - *Check for updates*, then *Update*.
-> - **Check:** in a shell (the console's option 8, or SSH), `php -v` reads **8.5.12** or later.
-> - **Captive portal**, if you run it: restart it after the update, as OPNsense advises.
-
-> [!NOTE]
-> **Still being completed.** The main part of the work is done. Some functions are being improved, and
-> the XGS-specific integration is being completed where something is still missing - each gap is on the
-> [driver project's parity page](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/families/parity.md) -
-> and it all arrives as updates, through its [releases](https://github.com/AbdelmonemAwad/os-xgs-npu/releases).
-> An image built here installs the newest one.
+<p align="center">⚠️ <a href="https://npuforge.org/before-you-install/"><b>Before you install</b></a>: two required updates &middot; no warranty &middot; official source and licence</p>
 
 <p align="center">
   <a href="https://github.com/AbdelmonemAwad/xgs-image-builder/actions/workflows/checks.yml"><img alt="checks: the request parser, the limits, the workflows" src="https://github.com/AbdelmonemAwad/xgs-image-builder/actions/workflows/checks.yml/badge.svg"></a>
@@ -93,17 +53,8 @@ on 2026-12-18. An appliance that updates OPNsense to that kernel then has its so
 for when the library's module cannot be taken. Such a pre-release is not tried on an appliance until
 its notes say so, and the release's own images stay as they are.
 
-> [!IMPORTANT]
-> **Vendor version 21 or 22 as the appliance's last vendor install is best**: the most stable with
-> os-xgs-npu. The coprocessor keeps the software its last vendor install put there, and installing
-> OPNsense leaves it as it is; the drivers know what vendor versions 21, 22 and 23 leave, and what a
-> vendor 19.5 install leaves is read by the drivers as vendor version 21 and handled as 21
-> ([os-xgs-npu#1397](https://github.com/AbdelmonemAwad/os-xgs-npu/issues/1397),
-> [os-xgs-npu#1237](https://github.com/AbdelmonemAwad/os-xgs-npu/issues/1237)). **Vendor versions 19.0
-> and 20's are not supported yet** - support for both is coming
-> ([os-xgs-npu#1303](https://github.com/AbdelmonemAwad/os-xgs-npu/issues/1303)) - so an appliance whose
-> last vendor install was one of them takes vendor version 21 or 22 once before the image
-> ([which vendor version it ran last](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/guide/step-by-step.md#which-vendor-version-it-ran-last)).
+**Vendor version it ran last: 21 or 22.** 19.0 and 20 are not supported yet
+([which one it ran](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/guide/step-by-step.md#which-vendor-version-it-ran-last)).
 
 All four are OPNsense 26.7 with the console on the serial port alone - an XGS has no video output -
 at 38400 baud, the speed the vendor's firmware uses on the same port, or at 115200, OPNsense's own. It
@@ -137,6 +88,24 @@ release here says plainly whether its own files have been booted on an appliance
 - **Not bit-for-bit reproducible.** The same build run twice gives two different files - the image's
   file system records when each file was written - so the checksum and the attestation are the
   checks, not a second build.
+
+### Right after an install: update OPNsense
+
+On a test appliance too, for PHP2Shell (2026-10-21). Every image here, built or downloaded, starts from
+OPNsense 26.7's own image and carries the PHP that image has, older than the fix for CVE-2026-109618
+and CVE-2026-109619 - two flaws
+[php.net](https://www.php.net/archive/2026.php) says can allow remote code execution without a login;
+OPNsense's web interface runs on PHP. The fix, **PHP 8.5.12**, has come with OPNsense's own update
+since 26.7.8 (2026-10-30): the update takes the appliance from the image's 26.7 to the newest 26.7
+release - base, kernel and packages, with a reboot - and **the version reads 26.7.8 or later
+afterwards**. On killahop's XGS 87 an image built here went from 26.7 to 26.7.9_3 that way on 2026-11-23
+([their readings](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/xgs87-killahop/emmc.md#a-kernel-update-with-the-system-on-the-emmc));
+the XGS 136 and the second XGS 3300 took 26.7.11 the same way, from 26.7.10, on 2026-12-08.
+
+- **At the first boot**, before the web interface can be reached from a network you do not trust:
+  System: Firmware: Status - *Check for updates*, then *Update*.
+- **Check:** in a shell (the console's option 8, or SSH), `php -v` reads **8.5.12** or later.
+- **Captive portal**, if you run it: restart it after the update, as OPNsense advises.
 
 ## Two appliances, one per family
 
@@ -176,23 +145,22 @@ three builds a day for each visitor, the driver as `latest` or one of its releas
 as an issue here is built too, with three limits: the same drivers, one build at a time, and three
 builds a day for every account but the repository's own (`tools/request-limits.py`).
 
-> [!WARNING]
-> **Images built here, booted and recorded**: OPNsense 26.7, serial, 38400 baud, on an XGS 3300
-> (2026-10-16), which then assigned its own front ports at its first boot from disk; OPNsense 26.7,
-> serial, 115200 baud, on an XGS 136 (2026-10-21), its front ports up at the first boot, then updated
-> to 26.7.7 from the GUI - the reboot held until the driver was built for the new kernel - and its
-> configuration restored
-> ([measured](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/image-136-2026-10-21.md));
-> the ready-made image of
-> [v0.1.0-alpha.7.1](https://github.com/AbdelmonemAwad/xgs-image-builder/releases/tag/images-v0.1.0-alpha.7.1)
-> on the first XGS 3300 (2026-10-25), which built its driver at its first boot (recorded with
-> [that day's measurements](https://github.com/AbdelmonemAwad/os-xgs-npu/tree/main/docs/measurements));
-> and, on killahop's XGS 87, OPNsense 26.7, serial, 38400 baud, without the front panel, installed
-> onto its eMMC (2026-11-23) and then updated to 26.7.9, the driver built for the new kernel
-> ([their readings](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/xgs87-killahop/emmc.md#the-system-installed-onto-the-emmc)).
-> None of these carried the module library, which images have carried since 2026-12-05. The build runs on a
-> GitHub runner, which has no Sophos hardware attached to it and never will. Burn an image and boot
-> it before relying on it.
+**Images built here, booted and recorded**: OPNsense 26.7, serial, 38400 baud, on an XGS 3300
+(2026-10-16), which then assigned its own front ports at its first boot from disk; OPNsense 26.7,
+serial, 115200 baud, on an XGS 136 (2026-10-21), its front ports up at the first boot, then updated
+to 26.7.7 from the GUI - the reboot held until the driver was built for the new kernel - and its
+configuration restored
+([measured](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/image-136-2026-10-21.md));
+the ready-made image of
+[v0.1.0-alpha.7.1](https://github.com/AbdelmonemAwad/xgs-image-builder/releases/tag/images-v0.1.0-alpha.7.1)
+on the first XGS 3300 (2026-10-25), which built its driver at its first boot (recorded with
+[that day's measurements](https://github.com/AbdelmonemAwad/os-xgs-npu/tree/main/docs/measurements));
+and, on killahop's XGS 87, OPNsense 26.7, serial, 38400 baud, without the front panel, installed
+onto its eMMC (2026-11-23) and then updated to 26.7.9, the driver built for the new kernel
+([their readings](https://github.com/AbdelmonemAwad/os-xgs-npu/blob/main/docs/measurements/xgs87-killahop/emmc.md#the-system-installed-onto-the-emmc)).
+None of these carried the module library, which images have carried since 2026-12-05. The build runs on a
+GitHub runner, which has no Sophos hardware attached to it and never will. Burn an image and boot
+it before relying on it.
 
 ## How it is meant to be used
 
@@ -204,6 +172,8 @@ builds a day for every account but the repository's own (`tools/request-limits.p
    visitor; a build that is running can be cancelled from the page.
 3. The page follows the run, step by step, and when the image is made it hands it over from the
    site, with no GitHub sign-in. Write it to a USB stick.
+4. Install it, and update OPNsense at the first boot
+   ([how, and why](#right-after-an-install-update-opnsense)).
 
 The image expires on its own, a day after it is made. Nothing is kept.
 
