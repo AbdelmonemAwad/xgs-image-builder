@@ -164,6 +164,16 @@ None of these carried the module library, which images have carried since 2026-1
 GitHub runner, which has no Sophos hardware attached to it and never will. Burn an image and boot
 it before relying on it.
 
+<p>
+<picture>
+  <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/thanks-dark.svg">
+  <source media="(min-width: 641px) and (prefers-color-scheme: light)" srcset="docs/images/thanks-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/thanks-narrow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/thanks-narrow-light.svg">
+  <img src="docs/images/thanks-light.svg" alt="With thanks to the OPNsense project and Deciso, for OPNsense itself, the open firewall inside every image built here, and for the openness and advice they have given this work along the way. xgs-image-builder is an independent project, not affiliated with or endorsed by OPNsense, Deciso or Sophos." width="100%">
+</picture>
+</p>
+
 ## How it is meant to be used
 
 1. Open **[the build page](https://npuforge.org/build/)**, then **Build your own**, and choose: the OPNsense release,
