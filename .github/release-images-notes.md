@@ -31,8 +31,9 @@ from it.
 Each image is for every model of its kind: it carries both drivers - ARMADA for the desktop models,
 OCTEON TX for the rack ones - and the kernel sources they are built from, and at its first boot the
 appliance installs the one its own board names. Only the front panel plugin sets the images apart.
-The XGS 136 and the XGS 3300 are the two run by the project; the other models are added from the
-vendor's board files and untested.
+The project runs the XGS 136 and the XGS 3300, and most of the other models are run by their owners.
+The rest are added from the vendor's board files, with no owner's report yet:
+[which is which](https://npuforge.org/devices/).
 
 All four put the console on the serial port alone: an XGS has no video output. **38400 baud** is the
 speed the Sophos firmware uses on the same port, so the terminal settings that worked before work
