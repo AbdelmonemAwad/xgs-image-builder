@@ -44,11 +44,14 @@ boots perfectly into a console you cannot read.
 - **The official OPNsense 26.7 image**, fetched from OPNsense's own mirror and checked against the
   checksum list OPNsense publishes. Nothing in it is changed except what is added below, and
   OPNsense's copyright and licence notices are kept as they are.
-- **os-xgs-npu @VERSION@** - the driver as sources, built on the appliance at its first boot against
-  the kernel it runs. No driver is built in advance: one built for a different kernel loads without
-  complaint and then reads its structures at the wrong offsets. The one module built in advance is
-  `fchemmc`, for the eMMC of an XGS 87, for this image's exact kernel; the first boot removes it from
-  any other model. Installing onto the eMMC replaces the vendor's system on it.
+- **os-xgs-npu @VERSION@** - the driver as sources, with the kernel sources it is built from, and in
+  os-xgs-npu's signed module library, prebuilt for each OPNsense 26.7 kernel. At the first boot, and
+  for each kernel an update brings, the appliance takes the library's module for that kernel when its
+  signature and digests check and it was built from the same driver sources, and builds the driver
+  from the sources otherwise. A module of another kernel is never used: it would load without
+  complaint and then read its structures at the wrong offsets.
+- **`fchemmc`**, for the eMMC of an XGS 87, built for this image's exact kernel; the first boot
+  removes it from any other model. Installing onto the eMMC replaces the vendor's system on it.
 - The Arabic translation and the right-to-left layout (the GUI stays in English until Arabic is
   chosen), the XGS Silicon theme, and the appliance plugins - with, in the front-panel images, the
   front panel plugin and the LCDproc packages it needs. All installed at the first boot, each keeping
@@ -74,7 +77,9 @@ boots perfectly into a console you cannot read.
   OPNsense publishes before anything was added - [the run's log](@RUN_URL@) shows both - and
   os-xgs-npu @VERSION@, whose commit the image records in
   `/usr/local/share/os-xgs-npu/source/.image-build`.
-- **The driver is not in it as a binary.** The appliance compiles it at its first boot, from the
+- **The driver: a signed module, or built on the appliance.** A module of the library is taken only
+  once the appliance has checked the library's signature and the digests of the module's archive and
+  of the driver sources it was built from; otherwise the appliance compiles the driver, from the
   source the image carries and against the kernel sources beside it.
 - **Not bit-for-bit reproducible.** The same build run twice gives two different files - the image's
   file system records when each file was written - so the checksum and the attestation are the
