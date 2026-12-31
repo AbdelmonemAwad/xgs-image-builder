@@ -43,8 +43,9 @@ four images and publishes them as a [release of this repository](../../releases)
 
 Each image is for every model of its kind: it carries both drivers - as sources, with the kernel
 sources they are built from, and prebuilt in os-xgs-npu's signed module library - and the appliance
-installs the one its own board names at its first boot. Of the models they serve, the XGS 136 and
-the XGS 3300 are the ones the project runs; the others are untested by it.
+installs the one its own board names at its first boot. Of the models they serve, the project runs the
+XGS 136 and the XGS 3300, and most of the others are run by their owners:
+[which is which](https://npuforge.org/devices/).
 
 Once a release's own images are published, a newer OPNsense 26.7 kernel in os-xgs-npu's module
 library gets them built again: the same four, carrying that kernel's sources as well, published
