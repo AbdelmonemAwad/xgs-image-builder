@@ -80,7 +80,8 @@ release here says plainly whether its own files have been booted on an appliance
 - **What it was built from.** The official OPNsense image, its checksum checked against the list
   OPNsense publishes before anything is added - the run's log shows both - os-xgs-npu at the
   commit the image records in `/usr/local/share/os-xgs-npu/source/.image-build`, and, since
-  2026-12-05, os-xgs-npu's newest module library, which the log names.
+  2026-12-05, os-xgs-npu's newest module library, which the log names. For a release just out that is
+  the library made from it: the build waits the minutes it takes (`scripts/find-library.sh`).
 - **Driver: a signed module, or built on the appliance.** A prebuilt module of the library is taken
   only once the appliance has checked the library's signature and the digests of the module's
   archive and of the driver sources it was built from; otherwise the appliance compiles the driver,

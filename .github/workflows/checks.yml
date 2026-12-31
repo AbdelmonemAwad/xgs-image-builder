@@ -84,6 +84,10 @@ jobs:
       - name: The limits decide what they should
         run: python3 tools/test-request-limits.py
 
+      # A release's images carry the library made from that release, not the one before it.
+      - name: The module library is the release's own
+        run: sh tools/test-find-library.sh
+
       # A model the driver does not take is said once at the first boot, not called a failure at each.
       - name: The first boot tells a refusal from a failure
         run: sh tools/test-firstboot-step.sh

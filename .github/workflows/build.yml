@@ -166,15 +166,19 @@ jobs:
           echo "installing os-xgs-npu ${stamp}"
 
       # os-xgs-npu's newest published module library (its kernel-modules.yml), carried in the image by
-      # scripts/inject.sh: none yet, and nothing is carried.
+      # scripts/inject.sh - and for a release just out its own, waited for while it is being made
+      # (scripts/find-library.sh). None published, and nothing is carried.
       - name: Find the module library
         id: library
         env:
           GH_TOKEN: ${{ github.token }}
+          PROJ_STAMP: ${{ steps.project.outputs.stamp }}
         run: |
           set -eu
-          lib=$(gh api 'repos/AbdelmonemAwad/os-xgs-npu/releases?per_page=100' --jq \
-            '[.[] | select(.draft | not) | .tag_name | select(test("^modules-[0-9]{8}T[0-9]{6}Z$"))] | sort | last // ""' || true)
+          # the release that was fetched: the third word of its stamp, where a branch or a commit has its subject
+          tag=$(printf '%s\n' "$PROJ_STAMP" | awk '$3 ~ /^v[0-9]+[.][0-9]+[.][0-9]+/ {print $3}')
+          lib=$(sh scripts/find-library.sh "$tag")
+          echo "tag=$lib" >> "$GITHUB_OUTPUT"
           echo "url=${lib:+https://github.com/AbdelmonemAwad/os-xgs-npu/releases/download/${lib}}" >> "$GITHUB_OUTPUT"
           echo "module library: ${lib:-none published}"
 
@@ -284,6 +288,7 @@ jobs:
           FRONT_PANEL: ${{ inputs.front_panel }}
           OPN_FILE: ${{ steps.release.outputs.file }}
           PROJ_STAMP: ${{ steps.project.outputs.stamp }}
+          LIBRARY: ${{ steps.library.outputs.tag }}
         run: |
           df -h / || true
           {
@@ -293,6 +298,7 @@ jobs:
             printf '| console | `%s` baud, serial only: `%s` |\n' "$CONSOLE_SPEED" "$SERIAL_CONSOLE"
             printf '| front panel | `%s` - the plugin and LCDproc are in the image only for yes |\n' "$FRONT_PANEL"
             printf '| os-xgs-npu | `%s` |\n' "$PROJ_STAMP"
+            printf '| its module library | `%s` |\n' "${LIBRARY:-none}"
             if [ -f components/STAMPS ]; then
               while read -r name commit rest; do
                 printf '| %s | `%s` %s |\n' "$name" "$(printf '%s' "$commit" | cut -c1-12)" "$(printf '%s' "$rest" | cut -c27-90)"
@@ -302,15 +308,17 @@ jobs:
             printf '| checksum | verified against the list the release publishes |\n\n'
             printf '> **This image has not been booted on an appliance.** A GitHub runner has no\n'
             printf '> Sophos hardware attached to it. Burn it and boot it before relying on it.\n\n'
-            printf 'It carries the driver **sources** and the kernel sources for its own kernel, and\n'
-            printf 'builds the module on the appliance at first boot. It carries no prebuilt driver:\n'
-            printf 'one built against a different kernel loads without complaining and then reads\n'
+            printf 'It carries the driver **sources**, the kernel sources for its own kernel, and the\n'
+            printf 'signed module library of os-xgs-npu. At first boot the appliance takes from it the\n'
+            printf 'module of the kernel it runs, once signature and digests check and it was built from\n'
+            printf 'the same driver sources, and builds the module from the sources otherwise. A module\n'
+            printf 'of another kernel is never used: it would load without complaining and then read\n'
             printf 'structures at the wrong offsets. The one module built here is fchemmc, for the\n'
             printf 'eMMC of an XGS 87, for this exact kernel; first boot removes it from any other model.\n\n'
             printf 'Every family is installed. The selection happens at first boot, by guards that\n'
             printf 'already exist in the project. See `docs/board-maps.md`.\n\n'
             printf 'With it: the Arabic translation and the right-to-left layout (the GUI stays in\n'
-            printf 'English until Arabic is chosen), the XGS Silicon theme as the GUI theme, three\n'
+            printf 'English until Arabic is chosen), the XGS Silicon theme as the GUI theme, eight\n'
             printf 'plugins, and - when the front panel was\n'
             printf 'asked for - the front panel plugin with the LCDproc packages it needs. All installed\n'
             printf 'at first boot, in order, and each keeps itself across OPNsense updates with a pkg\n'
