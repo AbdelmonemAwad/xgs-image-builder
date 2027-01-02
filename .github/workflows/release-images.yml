@@ -211,8 +211,13 @@ jobs:
           cat SHA256SUMS
           cd ..
           version=${TAG#v}
+          # The picture that the release's own page opens with, on top here too: its first lines, from
+          # <picture> to </picture>. A release whose page has none gets none.
+          gh release view "$TAG" -R AbdelmonemAwad/os-xgs-npu --json body --jq .body | tr -d '\r' |
+            awk 'NR == 1 && $0 != "<picture>" { exit } { print } $0 == "</picture>" { print ""; exit }' \
+            > /tmp/notes.md
           sed -e "s|@VERSION@|${version}|g" -e "s|@TAG@|${TAG}|g" -e "s|@RUN_URL@|${RUN_URL}|g" \
-            .github/release-images-notes.md > /tmp/notes.md
+            .github/release-images-notes.md >> /tmp/notes.md
           {
             printf '\n## Checksums\n\n```\n'
             cat dist/SHA256SUMS
